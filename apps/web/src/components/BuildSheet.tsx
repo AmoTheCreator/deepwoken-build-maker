@@ -19,6 +19,7 @@ import {
   BuildInput,
   CORE_STATS,
   GameDatabase,
+  MetaBuildReference,
   STAT_LABELS,
   SolverResult,
   StatKey,
@@ -35,16 +36,17 @@ interface BuildSheetProps {
   blueprint?: AiBuildBlueprint;
   metaVersion?: string;
   attemptsUsed?: number;
+  metaReferences?: MetaBuildReference[];
   showOpenInCustomButton?: boolean;
 }
 
 const RARITY_STYLES: Record<TalentRarity, string> = {
-  Common: "border-[#8a7141]/45 bg-[#172320] text-[#e6dec8]",
-  Rare: "border-[#c8ab6e]/70 bg-[#251f14] text-[#e8d5a8]",
-  Advanced: "border-[#c77d3e]/80 bg-[#291911] text-[#f0c79c]",
-  Oath: "border-[#46b3a8]/75 bg-[#102725] text-[#a9ece4]",
-  Attunement: "border-[#5d9ec4]/70 bg-[#12222b] text-[#b9def2]",
-  Quest: "border-[#9a7dc4]/70 bg-[#1e1828] text-[#dcd0f2]",
+  Common: "border-[#48524b] bg-[#212824] text-[#e8e1cf]",
+  Rare: "border-[#9e9376] bg-[#282419] text-[#e8d9b5]",
+  Advanced: "border-[#a66c3b] bg-[#291e16] text-[#ecc49e]",
+  Oath: "border-[#5a9e96] bg-[#182927] text-[#a6dfd8]",
+  Attunement: "border-[#557e96] bg-[#182329] text-[#b4d6e8]",
+  Quest: "border-[#7d6896] bg-[#221c29] text-[#d5c6e8]",
 };
 
 export function BuildSheet({
@@ -54,6 +56,7 @@ export function BuildSheet({
   blueprint,
   metaVersion,
   attemptsUsed,
+  metaReferences,
   showOpenInCustomButton = true,
 }: BuildSheetProps) {
   const router = useRouter();
@@ -72,7 +75,7 @@ export function BuildSheet({
 
   function openInCustomBuilder() {
     const token = encodeBuildToQuery(build);
-    router.push(`/builder?build=${encodeURIComponent(token)}`);
+    router.push(`/?build=${encodeURIComponent(token)}`);
   }
 
   const statGroups: Array<{ title: string; keys: StatKey[] }> = [
@@ -138,7 +141,7 @@ export function BuildSheet({
                 className="dw-btn-primary flex items-center gap-2 px-4 py-2 text-xs"
               >
                 <Hammer className="h-3.5 w-3.5" />
-                <span>Open in Custom Builder</span>
+                <span>Open in Builder</span>
               </button>
             )}
             <button
@@ -147,11 +150,81 @@ export function BuildSheet({
               onClick={() => setShareOpen(true)}
               className="dw-btn-secondary flex items-center gap-1.5 px-3.5 py-2 text-xs"
             >
-              <Share2 className="h-3.5 w-3.5 text-[#c8ab6e]" />
+              <Share2 className="h-3.5 w-3.5 text-[#c4b282]" />
               <span>Share / Export</span>
             </button>
           </div>
         </div>
+
+        {/* Learned From Recent Meta Builds Strip (30-Day Meta-RAG) */}
+        {metaReferences && metaReferences.length > 0 && (
+          <div
+            id="learned-from-meta-strip"
+            className="mt-4 border border-[#5a9e96]/55 bg-[#15201e] p-3"
+          >
+            <div className="mb-2 flex items-center justify-between text-[11px]">
+              <span className="font-serif-dw font-bold uppercase tracking-wider text-[#5a9e96]">
+                Learned From Recent Meta Builds (Last 30 Days)
+              </span>
+              <span className="font-mono-dw text-[10px] text-[#9aa49c]">
+                Top {metaReferences.length} verified reference blueprints
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {metaReferences.map((ref) => (
+                <div
+                  key={ref.buildId}
+                  className="flex flex-col justify-between border border-[#3c453f] bg-[#1b211e] p-2 text-[11px]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`font-mono-dw border px-1 py-0 text-[9px] uppercase ${
+                          ref.source === "youtube"
+                            ? "border-[#b55050]/70 bg-[#291717] text-[#e8b4b4]"
+                            : ref.source.startsWith("discord")
+                            ? "border-[#5a9e96]/70 bg-[#182927] text-[#a6dfd8]"
+                            : "border-[#9e9376]/70 bg-[#282419] text-[#c4b282]"
+                        }`}
+                      >
+                        {ref.source === "youtube"
+                          ? "YouTube"
+                          : ref.source.startsWith("discord")
+                          ? "Discord"
+                          : ref.source}
+                      </span>
+                      <span className="font-mono-dw text-[9px] text-[#9aa49c]">{ref.category}</span>
+                    </div>
+                    <div className="mt-1 line-clamp-1 font-semibold text-[#e8e1cf]">{ref.title}</div>
+                    <div className="text-[10px] text-[#9aa49c]">{ref.creatorOrServer}</div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#3a433d] pt-1.5 text-[10px]">
+                    <a
+                      href={ref.builderUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-0.5 text-[#c4b282] hover:underline"
+                    >
+                      <span>deepwoken.co</span>
+                      <ExternalLink className="h-2.5 w-2.5" />
+                    </a>
+                    {ref.sourceUrl && (
+                      <a
+                        href={ref.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-0.5 text-[#5a9e96] hover:underline"
+                      >
+                        <span>Source</span>
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 330-Point Budget & Power Telemetry Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

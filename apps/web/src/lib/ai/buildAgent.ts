@@ -8,9 +8,13 @@ import {
   FilterConstraints,
   GameDatabase,
   GeneratedBuildResponse,
+  MetaBuildReference,
   MetaStandardsStore,
+  MinedStatCore,
   SolverIssue,
   SolverResult,
+  TalentPickRateStat,
+  VerifiedMetaBuild,
   WikiCitation,
   compileBlueprintToBuildInput,
   solveBuild,
@@ -23,6 +27,9 @@ import {
   getWeapon,
   searchTalents,
 } from "../deepwoken/db";
+import { getMetaStatCoresFromReport } from "../meta/miner";
+import { retrieveSimilarMetaBuilds } from "../meta/rag";
+import { getMetaIntelligence, getVerifiedBuilds } from "../meta/store";
 import { chunksToCitations, searchWiki } from "../wiki";
 import { callLlmJson, getAiConfig } from "./provider";
 
@@ -32,6 +39,9 @@ export interface StrategistContext {
   db: GameDatabase;
   meta: MetaStandardsStore;
   wikiCitations: WikiCitation[];
+  metaReferences: Array<{ build: VerifiedMetaBuild; reference: MetaBuildReference }>;
+  statCores: MinedStatCore[];
+  talentTiers: TalentPickRateStat[];
   previousErrors?: SolverIssue[];
   attempt: number;
   lockedCustomBuild?: Partial<BuildInput>;
@@ -435,10 +445,30 @@ async function liveOrMockStrategistDraft(
     return mockStrategistDraft(ctx);
   }
 
-  const { prompt, constraints, db, meta, wikiCitations, previousErrors, lockedCustomBuild } = ctx;
+  const {
+    prompt,
+    constraints,
+    db,
+    meta,
+    wikiCitations,
+    metaReferences,
+    statCores,
+    talentTiers,
+    previousErrors,
+    lockedCustomBuild,
+  } = ctx;
+
+  const sTierTalents = talentTiers
+    .filter((t) => t.tier === "S-Tier / Core")
+    .slice(0, 15)
+    .map((t) => `${t.talentId}(${Math.round(t.conditionalPickRate * 100)}%)`);
+  const avoidTalents = talentTiers
+    .filter((t) => t.tier === "Filler / Avoid")
+    .slice(0, 15)
+    .map((t) => t.talentId);
 
   const systemPrompt = [
-    "You are the Deepwoken Build Strategist. NEVER compute final Shrine of Order math yourself.",
+    "You are the Deepwoken Build Strategist trained on verified 30-day meta builds. NEVER compute final Shrine of Order math yourself.",
     "Return ONLY valid JSON matching the AiBuildBlueprint schema with exact IDs from the provided Game DB.",
     "Valid Races: " + db.races.map((r) => r.id).join(", "),
     "Valid Origins: " + db.origins.map((o) => o.id).join(", "),
@@ -446,6 +476,9 @@ async function liveOrMockStrategistDraft(
     "Valid Oaths: " + db.oaths.map((o) => `${o.id}(reqs:${JSON.stringify(o.statReqs)}${o.forbiddenAttunements ? ", NO_ATTUNEMENTS" : ""})`).join("; "),
     "Valid Talents: " + db.talents.map((t) => `${t.id}(reqs:${JSON.stringify(t.statReqs)}${t.nerfedOnStatDrop ? ", NERFED_ON_DROP" : ""})`).join("; "),
     "Valid Mantras: " + db.mantras.map((m) => `${m.id}(reqs:${JSON.stringify(m.statReqs)}, att:${m.attunement ?? "none"})`).join("; "),
+    `Mined 30-Day S-Tier / Core Talents (PRIORITIZE): ${sTierTalents.join(", ")}`,
+    `Mined Filler / Avoid Talents (AVOID unless requested): ${avoidTalents.join(", ")}`,
+    `Mined Pre-Shrine Stat Cores: ${statCores.slice(0, 4).map((c) => `${c.label} [talents: ${c.commonTalents.join(",")}]`).join(" | ")}`,
     constraints.followLatestWeeklyMeta
       ? `Active Meta Standards (${meta.version}): ${meta.entries.map((e) => `${e.title}: ${e.guidanceForAI}`).join(" | ")}`
       : "Meta standards optional.",
@@ -455,6 +488,20 @@ async function liveOrMockStrategistDraft(
     userRequest: prompt,
     constraints,
     lockedCustomBuild,
+    recentVerifiedMetaBlueprints: metaReferences.slice(0, 4).map(({ build, reference }) => ({
+      title: build.title,
+      source: `${build.source}:${build.creatorOrServer}`,
+      category: build.category,
+      weapon: build.weapon,
+      oath: build.oath,
+      attunements: build.attunements,
+      preShrineStats: build.preShrineStats,
+      postShrineStats: build.postShrineStats,
+      preShrineTalents: build.preShrineTalents,
+      postShrineTalents: build.postShrineTalents,
+      mantras: build.mantras,
+      similarityScore: reference.similarityScore,
+    })),
     wikiContext: wikiCitations.map((c) => ({ title: c.pageTitle, section: c.section, snippet: c.snippet })),
     previousSolverErrorsToFix: previousErrors ?? [],
     requiredJsonKeys: [
@@ -491,7 +538,8 @@ async function liveOrMockStrategistDraft(
 }
 
 /**
- * 4-Stage Deepwoken AI Build Agent with Deterministic Solver & Auto-Correction Retry Loop (max 5 attempts).
+ * 4-Stage Deepwoken AI Build Agent with 30-Day Meta-RAG, Mined Talent Pick-Rate Critic,
+ * Deterministic Solver & Auto-Correction Retry Loop (max 5 attempts).
  */
 export async function runBuildAgent(options: {
   prompt: string;
@@ -510,13 +558,47 @@ export async function runBuildAgent(options: {
 
   const toolTrace: Array<{ tool: string; summary: string }> = [];
 
-  // Stage 1: Load Meta Standards + Game DB + Wiki RAG
+  // Stage 1: Load Meta Standards + 30-Day Verified Meta Builds + Mined Intelligence + Wiki RAG
   emit({ type: "status", step: "Loading Current Meta Standards" });
   const db = getGameDb();
   const meta = getCurrentMetaStandards();
+  const verifiedBuilds = getVerifiedBuilds();
+  const intelligence = getMetaIntelligence();
+
+  const inferredFocus: BuildFocus =
+    options.prompt.toLowerCase().includes("pve") ||
+    options.prompt.toLowerCase().includes("diluvian") ||
+    options.prompt.toLowerCase().includes("layer 2")
+      ? "PvE"
+      : constraints.focus ?? "PvP";
+
+  const statCores = getMetaStatCoresFromReport(intelligence, inferredFocus);
+  const talentTiers = inferredFocus === "PvE" ? intelligence.pveTalentTiers : intelligence.pvpTalentTiers;
+
   toolTrace.push({
     tool: "get_current_meta_standards",
     summary: `Loaded ${meta.version} (${meta.entries.length} active meta standards)`,
+  });
+  toolTrace.push({
+    tool: "get_meta_stat_cores",
+    summary: `Mined ${statCores.length} proven ${inferredFocus} Pre-Shrine stat cores from ${intelligence.active30DayBuilds} active 30-day builds`,
+  });
+
+  emit({
+    type: "tool",
+    step: "Searching 30-Day Meta Builds",
+    detail: "Retrieving top matching verified YouTube & Discord blueprints",
+  });
+  const metaMatches = retrieveSimilarMetaBuilds({
+    prompt: options.prompt,
+    constraints,
+    builds: verifiedBuilds,
+    limit: 4,
+  });
+  const metaReferences = metaMatches.map((m) => m.reference);
+  toolTrace.push({
+    tool: "search_meta_builds",
+    summary: `Matched top ${metaMatches.length} recent meta builds (${metaMatches.map((m) => `${m.build.creatorOrServer}: ${m.build.title}`).join(" | ")})`,
   });
 
   emit({ type: "tool", step: "Searching Deepwoken Wiki", detail: options.prompt.slice(0, 80) });
@@ -528,13 +610,14 @@ export async function runBuildAgent(options: {
     summary: `Retrieved ${wikiChunks.length} Deepwoken Wiki references (${wikiChunks.map((c) => c.pageTitle).join(", ")})`,
   });
 
-  emit({ type: "tool", step: "Querying Talent DB", detail: "Inspecting weapons, oaths, and talent conflicts" });
+  emit({ type: "tool", step: "Querying Talent DB", detail: "Inspecting weapons, oaths, and mined S-tier talent pick-rates" });
   const sampleTalents = searchTalents({ query: options.prompt.split(" ")[0], limit: 8 });
   const weaponHint = constraints.lockedWeaponId ? getWeapon(constraints.lockedWeaponId) : undefined;
   const oathHint = constraints.lockedOathId ? getOath(constraints.lockedOathId) : undefined;
+  const sTierCount = talentTiers.filter((t) => t.tier === "S-Tier / Core").length;
   toolTrace.push({
     tool: "search_talents",
-    summary: `Queried structured DB (${db.talents.length} talents, ${db.weapons.length} weapons, ${sampleTalents.length} topical hits${weaponHint ? `, locked weapon: ${weaponHint.name}` : ""}${oathHint ? `, locked oath: ${oathHint.name}` : ""})`,
+    summary: `Queried structured DB (${db.talents.length} talents, ${sTierCount} S-Tier meta cores, ${sampleTalents.length} topical hits${weaponHint ? `, locked weapon: ${weaponHint.name}` : ""}${oathHint ? `, locked oath: ${oathHint.name}` : ""})`,
   });
 
   const draftFn: StrategistDraftFn = options.strategistOverride ?? liveOrMockStrategistDraft;
@@ -543,13 +626,20 @@ export async function runBuildAgent(options: {
   let lastBlueprint!: AiBuildBlueprint;
   let previousErrors: SolverIssue[] | undefined;
 
+  const fillerTalentIds = new Set(
+    talentTiers.filter((t) => t.tier === "Filler / Avoid").map((t) => t.talentId)
+  );
+  const sTierTalentIds = new Set(
+    talentTiers.filter((t) => t.tier === "S-Tier / Core").map((t) => t.talentId)
+  );
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     emit({
       type: attempt === 1 ? "status" : "retry",
       step: attempt === 1 ? "Drafting Blueprint" : "Auto-Fixing Conflicts",
       detail:
         attempt === 1
-          ? "Selecting Weapon, Oath, Attunements, and Pre/Post-Shrine talent blueprint"
+          ? "Adapting top 30-day meta blueprints and proven Pre-Shrine stat cores"
           : `Retry ${attempt}/${maxAttempts}: resolving ${previousErrors?.map((e) => e.code).join(", ")}`,
       attempt,
       maxAttempts,
@@ -561,6 +651,9 @@ export async function runBuildAgent(options: {
       db,
       meta,
       wikiCitations,
+      metaReferences: metaMatches,
+      statCores,
+      talentTiers,
       previousErrors,
       attempt,
       lockedCustomBuild: options.lockedCustomBuild,
@@ -587,6 +680,20 @@ export async function runBuildAgent(options: {
     emit({ type: "status", step: "Verifying 330-Point Cap", attempt, maxAttempts });
     lastSolver = solveBuild(lastBuild, db, constraints);
 
+    // Meta Talent Critic: warn or trigger retry if a non-mandatory Filler/Avoid talent was picked over eligible S-Tier talents
+    const pickedAll = new Set([...lastBuild.preShrineTalentIds, ...lastBuild.postShrineTalentIds]);
+    const pickedFiller = Array.from(pickedAll).filter(
+      (id) => fillerTalentIds.has(id) && !constraints.mandatoryTalentIds.includes(id)
+    );
+    if (constraints.followLatestWeeklyMeta && pickedFiller.length > 0 && attempt < maxAttempts && !options.strategistOverride) {
+      const missingCore = Array.from(sTierTalentIds).filter((id) => !pickedAll.has(id)).slice(0, 3);
+      lastSolver.warnings.push({
+        code: "META_FILLER_TALENT_WARNING",
+        severity: "warning",
+        message: `Meta Critic flagged low-pickrate filler talent(s): ${pickedFiller.join(", ")}. Consider S-Tier meta picks: ${missingCore.join(", ")}.`,
+      });
+    }
+
     if (lastSolver.valid) {
       const response: GeneratedBuildResponse = {
         build: lastBuild,
@@ -595,6 +702,7 @@ export async function runBuildAgent(options: {
         metaVersion: meta.version,
         attemptsUsed: attempt,
         toolTrace,
+        metaReferences,
       };
       emit({ type: "complete", step: "Complete", attempt, maxAttempts, payload: response });
       return response;
@@ -603,7 +711,6 @@ export async function runBuildAgent(options: {
     previousErrors = lastSolver.errors;
   }
 
-  // Return last evaluated result with diagnostics if maxAttempts exhausted
   const fallbackResponse: GeneratedBuildResponse = {
     build: lastBuild,
     solver: lastSolver,
@@ -611,6 +718,7 @@ export async function runBuildAgent(options: {
     metaVersion: meta.version,
     attemptsUsed: maxAttempts,
     toolTrace,
+    metaReferences,
   };
   emit({ type: "complete", step: "Complete", attempt: maxAttempts, maxAttempts, payload: fallbackResponse });
   return fallbackResponse;

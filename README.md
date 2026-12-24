@@ -1,79 +1,71 @@
-# Deepwoken Forge — AI & Custom Build Maker Monorepo
+# Deepwoken Builder — Manual Sheet, 30-Day Meta-AI & Patch Bot Monorepo
 
-A full-stack **Deepwoken AI & Custom Build Maker** combining an authentic Deepwoken-themed Next.js (App Router) workspace, a pure deterministic **330-point Shrine of Order Math & Validation Engine**, a two-layer **Structured DB + Deepwoken Wiki RAG** knowledge system, and a ToS-safe **Discord Weekly Patch-Note & Meta-Updater Bot** (`discord.js`).
+A **builder-first** full-stack Deepwoken build maker designed to match the compact, authentic **`deepwoken.co/builder`** workspace, powered by a pure deterministic **330-point Shrine of Order solver**, a **30-Day YouTube + Discord + Reddit Meta-Build Pipeline** (Talent Pick-Rate Mining, Few-Shot Meta-RAG, and Unsloth 4-bit QLoRA fine-tuning), and a ToS-safe **Discord Bot** (`/bot`) for weekly patch notes and community build ingestion.
 
 ## Architecture
 
 ```text
 deepwoken-build-maker/
-├── packages/shared/       # Types, Zod schemas, deterministic solver, HMAC helpers, serialization, seed DB & Wiki
-├── apps/web/              # Next.js 15 (App Router) + TypeScript + Tailwind CSS v4
-│   ├── src/app/           # Pages: / (AI Builder), /builder (Custom Designer), /codex, /meta + API routes
-│   ├── src/lib/deepwoken/ # Layer A: Structured Game DB & AI query tools
-│   ├── src/lib/wiki/      # Layer B: Hybrid BM25+Vector Deepwoken Wiki RAG + MediaWiki fallback
-│   └── src/lib/ai/        # Provider-agnostic AI Strategist + 5-retry auto-correction loop
-├── bot/                   # Standalone discord.js v14 Patch-Note Bot + Dockerfile + systemd unit
-├── scripts/               # sync-deepwoken-data.ts, index-wiki.ts, sync-wiki-patches.ts
-└── tests/                 # Vitest suites: solver, AI retry loop, Discord bot buffer/parser/HMAC sync
+├── config/meta-sources.json      # Editable 30-day YouTube priority creators, search queries & anti-clickbait rules
+├── data/meta/                    # seed_verified_builds.json, verified_builds.json, meta_intelligence.json
+├── data/training/                # Exported solver-verified deepwoken_meta_train.jsonl & val.jsonl
+├── packages/shared/              # Types, Zod schemas, solver.ts, deepwoken.co normalizer, link extractors, HMAC
+├── apps/web/                     # Next.js 15 (App Router) + TypeScript + Tailwind CSS v4
+│   ├── /                         # Home: Authentic deepwoken.co/builder-style manual build maker
+│   ├── /ai                       # Secondary: AI Build Generator (30-Day Meta-RAG + Do/Don't filters + Open in Builder)
+│   └── /meta                     # Meta Library, 30d YouTube Scraper, Bulk Discord Dump Importer, Miner & QLoRA Console
+├── bot/                          # discord.js v14 bot: #patch-feed approval + #community-builds-feed + #build-inbox + /ingest
+├── scripts/                      # scrape-youtube-builds.ts, scrape-reddit-builds.ts, export-training-data.ts, train-lora.py
+└── tests/                        # Vitest suites: solver, AI retry loop, Discord patch bot, 30-day meta pipeline
 ```
 
-## Quick Start (Zero Paid Keys Required)
-
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-2. **Configure environment (optional — runs in full Mock/Demo Mode out of the box):**
-   ```bash
-   cp .env.example .env.local
-   ```
-   Supported AI providers: `openai` (any OpenAI-compatible API), `gemini`, `ollama`, or `mock` (default fallback when `AI_API_KEY` is blank or `MOCK_AI=true`).
-3. **Run the web app:**
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000`:
-   - `/` — **AI Build Generator** with prompt presets, collapsible **What To Do / What Not To Do** constraints, live streaming pipeline status, verified Build Sheet with clickable Wiki citations, and **Open in Custom Builder**.
-   - `/builder` — **Static / Custom Build Designer** with dropdowns, interactive Pre/Post-Shrine & Shrine of Mastery stat grid, live **Simulate Shrine of Order**, Talent/Mantra browser, Validation Banner, and **Fill / Optimize Remaining with AI**.
-   - `/codex` — **Wiki & Talent Codex** with searchable structured DB + live Deepwoken Wiki RAG.
-   - `/meta` — **Meta & Patch Log** showing active `meta_standards` and approved weekly patch diffs.
-
-## Testing the Weekly Discord Patch Pipeline Locally
-
-With `npm run dev` running on port `3000`, test the full multi-message debounce buffer → emoji patch parser → HMAC-SHA256 signed `POST /api/admin/apply-patch` sync without needing a Discord bot token:
+## Quick Start
 
 ```bash
-npm run bot:simulate-patch
-# Or dry-run / meta-only:
-npm run bot:simulate-patch -- --dry-run
-npm run bot:simulate-patch -- --mode=meta_only
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-Refresh `/meta` to immediately see the newly synced Meta Version, DB stat requirement diffs, and updated Meta Standards.
+Open `http://localhost:3000`:
+- **`/` (Builder):** Immediate manual build creation—2-column Character selectors (Race, Origin, Oath, Murmur, Bell, Outfit, Weapon, Enchant), Boons/Flaws (max 2/2), Traits (max 12), grouped Base/Weapon/Attunement attributes with inline `- [num] +` controls, Pre/Post-Shrine toggles, Shrine of Order & Shrine of Mastery (`-3`), tabbed `Talents | Mantras | Weapons & Stats | Summary` workspace, and **Import `deepwoken.co` Link** modal in the `48px` top bar.
+- **`/ai` (AI Generator):** Natural-language build generation backed by top-4 30-day verified reference blueprints (**Learned From Recent Meta Builds**), mined S-tier talent pick-rates, Do/Don't filters, deterministic 5-retry Shrine solver, and **Open in Builder**.
+- **`/meta` (Meta & Training Console):** Browse active 30-day verified builds, trigger a fresh 30-day YouTube scrape, bulk-paste Discord dumps / DiscordChatExporter JSON, inspect auto-mined PvP/PvE talent pick-rates & Pre-Shrine stat cores, export QLoRA JSONL, and review weekly Discord patch history.
 
-## Discord Bot Setup (ToS-Safe Announcement Channel Following)
+## 30-Day Meta-Build Pipeline & QLoRA Fine-Tuning
 
-1. Create a bot in the **Discord Developer Portal** and enable the **Message Content Intent** under **Bot → Privileged Gateway Intents**.
-2. Invite the bot to your **private** Discord server with Read Messages, Send Messages, and Embed Links permissions.
-3. Create two channels in your private server:
-   - `#patch-feed` (`PATCH_FEED_CHANNEL_ID`): Go to the official Deepwoken Discord server's `#update-log` announcement channel, click **Follow**, and route announcements into your private `#patch-feed`.
-   - `#admin-review` (`ADMIN_REVIEW_CHANNEL_ID`): Private channel where admins receive approval embeds with **Approve & Sync All**, **Meta Notes Only**, and **Reject** buttons.
-4. Set `DISCORD_BOT_TOKEN`, `PATCH_FEED_CHANNEL_ID`, `ADMIN_REVIEW_CHANNEL_ID`, `ADMIN_SYNC_SECRET`, and `WEB_API_URL` in `.env`, then run:
-   ```bash
-   npm run bot:dev
-   ```
+```bash
+# Harvest recent 30-day YouTube builds (uses YOUTUBE_API_KEY or zero-key InnerTube fallback)
+npm run scrape:youtube
 
-> **Important:** The bot intentionally accepts followed webhook messages (`webhookId != null`, `author.bot === true`) in `#patch-feed`, buffers consecutive split patch messages for `PATCH_DEBOUNCE_MS` (default `150000ms`), and never overwrites live stat data without human button approval.
+# Optional: harvest past-month r/deepwoken build posts
+npm run scrape:reddit
 
-## Data Sync, Wiki Indexing & 24/7 Bot Deployment
+# Export solver-verified QLoRA chat-completion JSONL dataset
+npm run export:training
 
-- **Pull fresh community game data:** `npm run sync:data`
-- **Index Deepwoken Fandom Wiki pages locally:** `npm run sync:wiki`
-- **Weekly Wiki Version History fallback:** `npm run sync:wiki-patches` (add `-- --apply` to sync)
-- **Run all automated tests (Vitest):** `npm test`
-- **Deploy `/bot` 24/7 via Docker:**
-  ```bash
-  docker build -f bot/Dockerfile -t deepwoken-patch-bot .
-  docker run -d --env-file .env --restart unless-stopped deepwoken-patch-bot
-  ```
-- **Or via systemd:** Copy `bot/deepwoken-bot.service` to `/etc/systemd/system/` and run `sudo systemctl enable --now deepwoken-bot`.
+# Train 4-bit QLoRA adapter (8–12 GB VRAM) & export GGUF + Ollama Modelfile
+python3 scripts/train-lora.py --model unsloth/Qwen2.5-7B-Instruct-bnb-4bit --epochs 3
+ollama create deepwoken-meta-builder -f data/training/output/Modelfile
+```
+
+Then set in `.env.local`:
+```env
+AI_PROVIDER=ollama
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=deepwoken-meta-builder
+MOCK_AI=false
+```
+
+## ToS-Safe Discord Bot (`/bot`)
+
+The bot runs in your private server (never self-botting) with three ToS-safe workflows:
+1. **Weekly Patch-Note Updater (`PATCH_FEED_CHANNEL_ID` → `ADMIN_REVIEW_CHANNEL_ID`):** Follows official Deepwoken `#update-log` announcements, debounces split webhook messages, parses emoji-coded diffs, and posts interactive **Approve & Sync All / Meta Notes Only / Reject** embeds syncing via HMAC-SHA256 `POST /api/admin/apply-patch`. Test locally with `npm run bot:simulate-patch`.
+2. **Community Build Feed (`BUILD_FEED_CHANNEL_IDS`):** Follows public Deepwoken build server Announcement channels, extracts `deepwoken.co/builder?id=...` links, validates Power 20 builds via `solver.ts`, and syncs via HMAC-SHA256 `POST /api/meta/ingest-builds`.
+3. **Private `#build-inbox` & `/ingest` Slash Command (`BUILD_INBOX_CHANNEL_ID`):** Paste raw chat dumps or upload `.txt`/DiscordChatExporter `.json` files to bulk-extract, deduplicate, validate, and ingest builds with a live embed summary.
+
+## Automated Tests
+
+```bash
+npm test
+```

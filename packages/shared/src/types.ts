@@ -126,6 +126,50 @@ export interface Enchant {
   recommendedFor: BuildFocus[];
 }
 
+export interface Outfit {
+  id: string;
+  name: string;
+  physArmor: number;
+  elemArmor: number;
+  hpBonus: number;
+  talent?: string;
+  description: string;
+}
+
+export interface Boon {
+  id: string;
+  name: string;
+  effect: string;
+}
+
+export interface Flaw {
+  id: string;
+  name: string;
+  effect: string;
+}
+
+export interface Traits {
+  vitality: number; // 0..6
+  erudition: number; // 0..6
+  proficiency: number; // 0..6
+  songchant: number; // 0..6
+}
+
+export const DEFAULT_TRAITS: Traits = {
+  vitality: 6,
+  erudition: 2,
+  proficiency: 2,
+  songchant: 2,
+};
+
+export interface DerivedCombatStats {
+  hp: number;
+  ether: number;
+  sanity: number;
+  posture: number;
+  tempo: number;
+}
+
 export interface Talent {
   id: string;
   name: string;
@@ -145,7 +189,7 @@ export interface Talent {
 export interface Mantra {
   id: string;
   name: string;
-  type: "Combat" | "Support" | "Mobility";
+  type: "Combat" | "Support" | "Mobility" | "Wisp";
   attunement?: AttunementStatKey | "Attunementless" | "Oath";
   oathReq?: string;
   statReqs: PartialStatMap;
@@ -220,6 +264,9 @@ export interface GameDatabase {
   murmurs: Murmur[];
   bells: BellResonance[];
   enchants: Enchant[];
+  outfits?: Outfit[];
+  boons?: Boon[];
+  flaws?: Flaw[];
   talents: Talent[];
   mantras: Mantra[];
 }
@@ -290,6 +337,10 @@ export interface BuildInput {
   murmurId: string;
   bellId: string;
   enchantId: string;
+  outfitId?: string;
+  boonIds?: string[];
+  flawIds?: string[];
+  traits?: Traits;
   useShrineOfOrder: boolean;
   preShrineInvested: PartialStatMap;
   postShrineInvested: PartialStatMap;
@@ -344,6 +395,7 @@ export interface SolverResult {
   unlockedTalents: string[];
   missingReqs: MissingRequirement[];
   progressionPlan: ProgressionStep[];
+  derivedStats?: DerivedCombatStats;
 }
 
 export interface WikiChunk {
@@ -376,6 +428,10 @@ export interface AiBuildBlueprint {
   murmurId: string;
   bellId: string;
   enchantId: string;
+  outfitId?: string;
+  boonIds?: string[];
+  flawIds?: string[];
+  traits?: Traits;
   useShrineOfOrder: boolean;
   preShrineTalentIds: string[];
   postShrineTalentIds: string[];
@@ -397,6 +453,143 @@ export interface AgentProgressEvent {
   payload?: GeneratedBuildResponse;
 }
 
+export type MetaBuildSource = "youtube" | "discord_feed" | "discord_inbox" | "reddit" | "community_paste";
+
+export interface ExtractedBuildLink {
+  buildId: string;
+  url: string;
+  category: BuildFocus;
+  tags: string[];
+  contextSnippet: string;
+  authorOrServer: string;
+  publishedAt?: string;
+}
+
+export interface VerifiedMetaBuild {
+  buildId: string;
+  title: string;
+  source: MetaBuildSource;
+  creatorOrServer: string;
+  sourceUrl?: string;
+  builderUrl: string;
+  publishedAt: string;
+  ingestedAt: string;
+  stale: boolean;
+  trustWeight: number;
+  category: BuildFocus;
+  tags: string[];
+  raceId: string;
+  originId: string;
+  oath: string;
+  weapon: string;
+  attunements: AttunementStatKey[];
+  murmurId: string;
+  bellId: string;
+  enchantId: string;
+  outfitId?: string;
+  useShrineOfOrder: boolean;
+  preShrineStats: StatMap;
+  postShrineStats: StatMap;
+  preShrineInvested: PartialStatMap;
+  postShrineInvested: PartialStatMap;
+  preShrineTalents: string[];
+  postShrineTalents: string[];
+  talents: string[];
+  mantras: string[];
+  traits: Traits;
+  boonIds?: string[];
+  flawIds?: string[];
+  pointsUsed: number;
+  powerAtShrine: number;
+  notes?: string;
+}
+
+export type TalentPickTier = "S-Tier / Core" | "Strong Synergy" | "Situational" | "Filler / Avoid";
+
+export interface TalentPickRateStat {
+  talentId: string;
+  talentName: string;
+  category: string;
+  rarity: TalentRarity;
+  overallPickRate: number; // 0..1 weighted pick rate across eligible builds
+  conditionalPickRate: number; // 0..1 weighted pick rate when stat reqs are met
+  eligibleWeight: number;
+  pickedWeight: number;
+  pickedCount: number;
+  eligibleCount: number;
+  tier: TalentPickTier;
+}
+
+export interface MinedStatCore {
+  id: string;
+  label: string;
+  focus: BuildFocus;
+  preShrineCore: PartialStatMap;
+  typicalPostShrine: PartialStatMap;
+  frequency: number;
+  weightedScore: number;
+  sampleBuildIds: string[];
+  commonOaths: string[];
+  commonTalents: string[];
+}
+
+export interface MetaIntelligenceReport {
+  computedAt: string;
+  windowDays: number;
+  totalVerifiedBuilds: number;
+  active30DayBuilds: number;
+  staleBuilds: number;
+  sourceBreakdown: Record<MetaBuildSource, number>;
+  focusBreakdown: Record<BuildFocus, number>;
+  pvpTalentTiers: TalentPickRateStat[];
+  pveTalentTiers: TalentPickRateStat[];
+  statCores: MinedStatCore[];
+}
+
+export interface MetaBuildReference {
+  buildId: string;
+  title: string;
+  source: MetaBuildSource;
+  creatorOrServer: string;
+  sourceUrl?: string;
+  builderUrl: string;
+  publishedAt: string;
+  category: BuildFocus;
+  oath: string;
+  weapon: string;
+  attunements: AttunementStatKey[];
+  similarityScore: number;
+}
+
+export interface MetaSourcesConfig {
+  windowDays: number;
+  engagement: {
+    minViews: number;
+    minLikeRatio: number;
+  };
+  excludeKeywords: string[];
+  priorityChannels: Array<{
+    handle: string;
+    name: string;
+    focus: BuildFocus;
+    trustWeight: number;
+  }>;
+  searchQueries: string[];
+}
+
+export interface TrainingJsonlRecord {
+  messages: Array<{
+    role: "system" | "user" | "assistant";
+    content: string;
+  }>;
+  metadata?: {
+    buildId: string;
+    source: MetaBuildSource;
+    creatorOrServer: string;
+    category: BuildFocus;
+  };
+}
+
 export interface GeneratedBuildResponse {
   build: BuildInput;
   solver: SolverResult;
@@ -404,4 +597,5 @@ export interface GeneratedBuildResponse {
   metaVersion: string;
   attemptsUsed: number;
   toolTrace: Array<{ tool: string; summary: string }>;
+  metaReferences?: MetaBuildReference[];
 }

@@ -21,7 +21,7 @@ export function ShareModal({ build, solver, db, onClose }: ShareModalProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const token = encodeBuildToQuery(build);
   const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-  const shareUrl = `${origin}/builder?build=${encodeURIComponent(token)}`;
+  const shareUrl = `${origin}/?build=${encodeURIComponent(token)}`;
   const plainText = formatPlainTextBuildSummary(build, solver, db);
   const jsonExport = JSON.stringify(build, null, 2);
 

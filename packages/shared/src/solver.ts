@@ -870,6 +870,57 @@ export function solveBuild(
     }
   }
 
+  // Validate optional Boons (max 2), Flaws (max 2), and Traits (max 12 total, max 6 each)
+  if ((input.boonIds?.length ?? 0) > 2) {
+    errors.push({
+      code: "TOO_MANY_BOONS",
+      severity: "error",
+      message: `At most 2 Boons can be selected (selected ${input.boonIds?.length}).`,
+    });
+  }
+  if ((input.flawIds?.length ?? 0) > 2) {
+    errors.push({
+      code: "TOO_MANY_FLAWS",
+      severity: "error",
+      message: `At most 2 Flaws can be selected (selected ${input.flawIds?.length}).`,
+    });
+  }
+  const traits = input.traits ?? { vitality: 6, erudition: 2, proficiency: 2, songchant: 2 };
+  const traitValues = [traits.vitality, traits.erudition, traits.proficiency, traits.songchant];
+  const traitTotal = traitValues.reduce((a, b) => a + b, 0);
+  if (traitValues.some((v) => v < 0 || v > 6)) {
+    errors.push({
+      code: "TRAIT_OUT_OF_RANGE",
+      severity: "error",
+      message: "Each Trait (Vitality, Erudition, Proficiency, Songchant) must be between 0 and 6.",
+    });
+  }
+  if (traitTotal > 12) {
+    errors.push({
+      code: "TRAIT_BUDGET_EXCEEDED",
+      severity: "error",
+      message: `Total Trait points (${traitTotal}) exceed the Power 20 cap of 12.`,
+    });
+  }
+
+  // Derived combat stats (HP, Ether, Sanity, Posture, Tempo)
+  const outfit = db.outfits?.find((o) => o.id === input.outfitId);
+  const hp = Math.round(
+    180 +
+      finalPower * 10 +
+      postShrineStats.FTD * 0.5 +
+      traits.vitality * 10 +
+      (outfit?.hpBonus ?? 15) +
+      (input.oathId === "oathless" ? 10 : 0) +
+      (allTalentSet.has("breathing-exercise") ? 5 : 0)
+  );
+  const ether = Math.round(
+    100 + postShrineStats.INT * 2 + postShrineStats.WIL * 1 + traits.erudition * 30
+  );
+  const sanity = Math.round(100 + postShrineStats.WIL * 2 + (input.raceId === "ganymede" ? 20 : 0));
+  const posture = Math.round(25 + postShrineStats.STR * 0.2 + postShrineStats.FTD * 0.25 + (allTalentSet.has("bastion") ? 5 : 0));
+  const tempo = Math.round(100 + traits.erudition * 12);
+
   const progressionPlan = buildProgressionPlan(
     input,
     db,
@@ -901,6 +952,7 @@ export function solveBuild(
     unlockedTalents,
     missingReqs,
     progressionPlan,
+    derivedStats: { hp, ether, sanity, posture, tempo },
   };
 }
 

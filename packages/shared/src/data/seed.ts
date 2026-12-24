@@ -529,6 +529,30 @@ export const SEED_GAME_DB: GameDatabase = {
     { id: "sear", name: "Sear", effect: "Reduces target PEN resistance and amplifies armor shred.", recommendedFor: ["PvP"] },
     { id: "heroism", name: "Heroism", effect: "+15% weapon damage when above 75% HP.", recommendedFor: ["PvP", "Hybrid"] },
   ],
+  outfits: [
+    { id: "black-diver", name: "Black Diver", physArmor: 35, elemArmor: 25, hpBonus: 20, talent: "Sanity Regen", description: "Master Diver schematic granting high physical/elemental resists and Depths sanity sustain." },
+    { id: "prophet-cloak", name: "Prophet's Cloak", physArmor: 25, elemArmor: 35, hpBonus: 15, talent: "Mantra PEN", description: "Ministry attire amplifying mantra penetration and elemental resistance." },
+    { id: "ignition-deepdelver", name: "Ignition Deepdelver", physArmor: 35, elemArmor: 30, hpBonus: 25, talent: "Diluvian Plate", description: "Heavy Ignition Union exo-suit favored for Layer 2 and Diluvian PvE." },
+    { id: "ferrymans-coat", name: "Ferryman's Coat", physArmor: 30, elemArmor: 30, hpBonus: 18, talent: "Lightning Res", description: "Balanced Chime PvP master outfit with solid all-around defenses." },
+    { id: "justicar-armor", name: "Justicar's Armor", physArmor: 35, elemArmor: 20, hpBonus: 20, talent: "Posture Guard", description: "Frontline brawler plate boosting physical reduction and guard stability." },
+    { id: "royal-pathfinder", name: "Royal Pathfinder", physArmor: 28, elemArmor: 28, hpBonus: 15, talent: "Balanced", description: "Classic balanced master armor with zero stat gate." },
+  ],
+  boons: [
+    { id: "steadfast", name: "Steadfast", effect: "Armor degrades 50% slower during prolonged fights and Diluvian waves." },
+    { id: "autodidact", name: "Autodidact", effect: "Gain 3 free attribute investment points per Power up." },
+    { id: "scrapper", name: "Scrapper", effect: "Extra hand reroll/ace currency for cleaner Talent card RNG." },
+    { id: "survivalist", name: "Survivalist", effect: "Immune to acid rain and harsh weather penalties." },
+    { id: "maverick", name: "Maverick", effect: "Bonus solo XP gain at the cost of reduced party XP." },
+    { id: "packmule", name: "Packmule", effect: "Expanded carry weight for loot and Layer 2 relics." },
+  ],
+  flaws: [
+    { id: "simple", name: "Simple", effect: "Slightly slower XP progression (effectively free at Power 20)." },
+    { id: "vegetarian", name: "Vegetarian", effect: "Cannot eat meat (pairs cleanly with Carnivore or plant food)." },
+    { id: "squeamish", name: "Squeamish", effect: "Gripping enemies consumes extra hunger." },
+    { id: "obvious", name: "Obvious", effect: "Reduced stealth detection distance." },
+    { id: "haemophilia", name: "Haemophilia", effect: "Slightly increased bleed duration taken." },
+    { id: "glutton", name: "Glutton", effect: "Hunger and thirst drain faster." },
+  ],
   talents: [
     // --- STRENGTH ---
     {
@@ -1225,6 +1249,14 @@ export const SEED_GAME_DB: GameDatabase = {
     { id: "jet-kick", name: "Jet Kick", type: "Mobility", attunement: "Oath", oathReq: "jetstriker", statReqs: { AGL: 50 }, stars: 2, description: "Blistering Jetstriker lunging strike closing distance instantly.", wikiUrl: "https://deepwoken.fandom.com/wiki/Jetstriker" },
     { id: "fire-blade-star", name: "Sinister Halo", type: "Combat", attunement: "Oath", oathReq: "starkindred", statReqs: { STR: 40 }, stars: 3, description: "Starkindred sweeping crimson crescent slash.", wikiUrl: "https://deepwoken.fandom.com/wiki/Starkindred" },
     { id: "judgement", name: "Judgement", type: "Combat", attunement: "Oath", oathReq: "contractor", statReqs: {}, stars: 3, description: "Contractor string-snare execution catching panic rolls.", wikiUrl: "https://deepwoken.fandom.com/wiki/Contractor" },
+    // Wisp Mantras
+    { id: "flame-wisp", name: "Flame Wisp", type: "Wisp", attunement: "FLM", statReqs: { FLM: 20 }, stars: 1, description: "Summons a flame spirit that gradually restores HP via Graceful Flame synergy.", wikiUrl: "https://deepwoken.fandom.com/wiki/Flamecharm#Mantras" },
+    { id: "frost-wisp", name: "Frost Wisp", type: "Wisp", attunement: "FRS", statReqs: { FRS: 20 }, stars: 1, description: "Summons a frost spirit passively reinforcing armor and chilling attackers.", wikiUrl: "https://deepwoken.fandom.com/wiki/Frostdraw#Mantras" },
+    { id: "shadow-wisp", name: "Shadow Wisp", type: "Wisp", attunement: "SDW", statReqs: { SDW: 20 }, stars: 1, description: "Summons an umbral wisp that siphons nearby enemy ether continuously.", wikiUrl: "https://deepwoken.fandom.com/wiki/Shadowcast#Mantras" },
+    { id: "gale-wisp", name: "Gale Wisp", type: "Wisp", attunement: "GAL", statReqs: { GAL: 20 }, stars: 1, description: "Summons a wind spirit granting persistent movement speed and dash cooldown reduction.", wikiUrl: "https://deepwoken.fandom.com/wiki/Galebreathe#Mantras" },
+    { id: "thunder-wisp", name: "Thunder Wisp", type: "Wisp", attunement: "THD", statReqs: { THD: 20 }, stars: 1, description: "Summons a voltaic wisp periodically shocking foes in melee range.", wikiUrl: "https://deepwoken.fandom.com/wiki/Thundercall#Mantras" },
+    { id: "iron-wisp", name: "Metal Wisp", type: "Wisp", attunement: "IRN", statReqs: { IRN: 20 }, stars: 1, description: "Summons an iron wisp that passively repairs armor durability.", wikiUrl: "https://deepwoken.fandom.com/wiki/Ironsing#Mantras" },
+    { id: "blood-wisp", name: "Blood Wisp", type: "Wisp", attunement: "BLD", statReqs: { BLD: 20 }, stars: 1, description: "Summons a crimson wisp sustaining blood bar in protracted fights.", wikiUrl: "https://deepwoken.fandom.com/wiki/Bloodrend" },
   ],
 };
 

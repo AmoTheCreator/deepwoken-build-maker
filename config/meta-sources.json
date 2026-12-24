@@ -1,0 +1,55 @@
+{
+  "windowDays": 30,
+  "engagement": {
+    "minViews": 1500,
+    "minLikeRatio": 0.025
+  },
+  "excludeKeywords": [
+    "troll",
+    "meme",
+    "joke",
+    "cosplay",
+    "freshie",
+    "power 1",
+    "level 1",
+    "no talents",
+    "funny moments",
+    "tier list",
+    "montage only",
+    "patch notes",
+    "update review",
+    "unobtainable"
+  ],
+  "priorityChannels": [
+    { "handle": "@SkiperGripper", "name": "Skipper Gripper", "focus": "PvE", "trustWeight": 2.2 },
+    { "handle": "P4rzy", "name": "P4rzy", "focus": "PvE", "trustWeight": 2.0 },
+    { "handle": "@feiitaan", "name": "ffeiitan", "focus": "PvE", "trustWeight": 2.0 },
+    { "handle": "Solidz", "name": "Solidz", "focus": "PvE", "trustWeight": 1.9 },
+    { "handle": "GarlicBreahd", "name": "GarlicBreahd", "focus": "PvE", "trustWeight": 1.9 },
+    { "handle": "Tokjyo", "name": "Tokjyo", "focus": "PvE", "trustWeight": 1.8 },
+    { "handle": "@ladithebess", "name": "ladithebess", "focus": "PvP", "trustWeight": 2.2 },
+    { "handle": "TheRealPunchee", "name": "TheRealPunchee", "focus": "PvP", "trustWeight": 2.1 },
+    { "handle": "@levris-Deepwoken", "name": "levris-Deepwoken", "focus": "PvP", "trustWeight": 2.0 },
+    { "handle": "Novacane", "name": "Novacane", "focus": "PvP", "trustWeight": 1.9 },
+    { "handle": "Keiito", "name": "Keiito", "focus": "PvP", "trustWeight": 1.9 },
+    { "handle": "blacklisting", "name": "blacklisting", "focus": "PvP", "trustWeight": 1.8 },
+    { "handle": "Zaysea", "name": "Zaysea", "focus": "PvP", "trustWeight": 1.9 },
+    { "handle": "Nox Exodeus", "name": "Nox Exodeus", "focus": "PvP", "trustWeight": 1.8 },
+    { "handle": "patotruko", "name": "patotruko", "focus": "PvP", "trustWeight": 1.8 }
+  ],
+  "searchQueries": [
+    "Deepwoken Chime build",
+    "Deepwoken PvP build",
+    "Deepwoken PvE build",
+    "Deepwoken Diluvian build",
+    "Deepwoken Layer 2 build",
+    "Deepwoken Bossraid build",
+    "Deepwoken Gank build",
+    "Deepwoken Shadowcast build",
+    "Deepwoken Bloodrend build",
+    "Deepwoken Silentheart build",
+    "Deepwoken Frostdraw build",
+    "Deepwoken Galebreathe build",
+    "Deepwoken Flamecharm build"
+  ]
+}

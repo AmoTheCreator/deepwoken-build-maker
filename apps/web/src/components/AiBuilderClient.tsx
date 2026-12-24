@@ -45,6 +45,7 @@ const PRESETS: Array<{ label: string; prompt: string; patch?: Partial<FilterCons
 
 const PIPELINE_STEPS = [
   "Loading Current Meta Standards",
+  "Searching 30-Day Meta Builds",
   "Searching Deepwoken Wiki",
   "Querying Talent DB",
   "Drafting Blueprint",
@@ -263,6 +264,7 @@ export function AiBuilderClient({ db, meta, aiMode, initialResult }: AiBuilderCl
         blueprint={result.blueprint}
         metaVersion={result.metaVersion}
         attemptsUsed={result.attemptsUsed}
+        metaReferences={result.metaReferences}
         showOpenInCustomButton
       />
     </div>

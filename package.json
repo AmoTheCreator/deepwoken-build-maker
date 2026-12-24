@@ -19,7 +19,10 @@
     "bot:simulate-patch": "tsx bot/src/simulatePatch.ts",
     "sync:data": "tsx scripts/sync-deepwoken-data.ts",
     "sync:wiki": "tsx scripts/index-wiki.ts",
-    "sync:wiki-patches": "tsx scripts/sync-wiki-patches.ts"
+    "sync:wiki-patches": "tsx scripts/sync-wiki-patches.ts",
+    "scrape:youtube": "tsx scripts/scrape-youtube-builds.ts",
+    "scrape:reddit": "tsx scripts/scrape-reddit-builds.ts",
+    "export:training": "tsx scripts/export-training-data.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

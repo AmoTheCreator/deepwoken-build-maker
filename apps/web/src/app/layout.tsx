@@ -11,25 +11,31 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import { BuilderSessionProvider } from "@/components/BuilderSessionContext";
 import { Navbar } from "@/components/Navbar";
-import { getMetaStandards } from "@/lib/deepwoken/db";
+import { getGameDb, getMetaStandards } from "@/lib/deepwoken/db";
+import { getMetaIntelligence } from "@/lib/meta/store";
 
 export const metadata: Metadata = {
-  title: "Deepwoken Forge — AI & Custom Build Maker",
+  title: "Deepwoken Builder — Manual Sheet, Shrine Solver & Meta AI",
   description:
-    "Mathematically verified Deepwoken Build Maker combining an AI Strategist with deterministic 330-point Shrine of Order math, Wiki RAG citations, and weekly Discord patch sync.",
+    "Authentic deepwoken.co/builder-inspired build maker with deterministic 330-point Shrine of Order math, 30-day YouTube & Discord Meta-RAG AI, and QLoRA training export.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const db = getGameDb();
   const meta = getMetaStandards();
+  const intel = getMetaIntelligence();
 
   return (
     <html lang="en">
-      <body className="antialiased selection:bg-[#c8ab6e]/30 selection:text-[#e6dec8]">
-        <Navbar metaVersion={meta.version} lastPatchedAt={meta.lastPatchedAt} />
-        <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-          {children}
-        </main>
+      <body className="antialiased selection:bg-[#9e9376]/30 selection:text-[#e8e1cf]">
+        <BuilderSessionProvider db={db}>
+          <Navbar metaVersion={meta.version} active30DayBuilds={intel.active30DayBuilds} />
+          <main className="mx-auto max-w-[1600px] px-3 pb-10 pt-3">
+            {children}
+          </main>
+        </BuilderSessionProvider>
       </body>
     </html>
   );

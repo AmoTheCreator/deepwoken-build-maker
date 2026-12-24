@@ -1,22 +1,16 @@
-import { Suspense } from "react";
-import { CustomBuilderClient } from "@/components/CustomBuilderClient";
-import { getGameDb, getMetaStandards } from "@/lib/deepwoken/db";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default function BuilderPage() {
-  const db = getGameDb();
-  const meta = getMetaStandards();
-
-  return (
-    <Suspense
-      fallback={
-        <div className="dw-panel p-8 text-center font-serif-dw text-sm text-[#c8ab6e]">
-          Loading Custom Build Designer...
-        </div>
-      }
-    >
-      <CustomBuilderClient db={db} metaVersion={meta.version} />
-    </Suspense>
-  );
+export default async function LegacyBuilderRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<{ build?: string; id?: string }>;
+}) {
+  const params = await searchParams;
+  if (params.build) {
+    redirect(`/?build=${encodeURIComponent(params.build)}`);
+  }
+  if (params.id) {
+    redirect(`/?id=${encodeURIComponent(params.id)}`);
+  }
+  redirect("/");
 }

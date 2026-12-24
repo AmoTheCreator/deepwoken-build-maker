@@ -4,39 +4,40 @@
   --font-cinzel: "Cinzel", Georgia, serif;
   --font-inter: "Inter", system-ui, -apple-system, sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --dw-bg: #0a100f;
-  --dw-surface: #111a18;
-  --dw-surface-elevated: #172320;
-  --dw-text: #e6dec8;
-  --dw-text-muted: #9ea89e;
-  --dw-gold: #c8ab6e;
-  --dw-bronze: #8a7141;
-  --dw-teal: #46b3a8;
-  --dw-crimson: #b84a4a;
+
+  /* Authentic deepwoken.co/builder muted charcoal-olive & parchment palette */
+  --dw-canvas: #111513;
+  --dw-canvas-alt: #161b18;
+  --dw-panel: #1b211e;
+  --dw-panel-alt: #212824;
+  --dw-border: #48524b;
+  --dw-border-active: #9e9376;
+  --dw-text: #e8e1cf;
+  --dw-muted: #9aa49c;
+  --dw-gold: #c4b282;
+  --dw-teal: #5a9e96;
+  --dw-crimson: #b55050;
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--dw-bg);
+    background-color: var(--dw-canvas);
     color: var(--dw-text);
     font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
   body {
     background-image:
-      radial-gradient(ellipse at top, rgba(23, 35, 32, 0.72) 0%, rgba(10, 16, 15, 0.96) 68%),
-      radial-gradient(circle at 85% 15%, rgba(70, 179, 168, 0.06) 0%, transparent 45%),
-      radial-gradient(circle at 12% 88%, rgba(200, 171, 110, 0.06) 0%, transparent 40%),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      linear-gradient(180deg, #111513 0%, #161b18 100%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
     background-attachment: fixed;
   }
 
-  h1,
-  h2,
-  h3,
   .font-serif-dw {
     font-family: var(--font-cinzel), Georgia, serif;
     letter-spacing: 0.04em;
@@ -48,134 +49,141 @@
   }
 }
 
-/* Authentic Deepwoken Double-Line Tarnished Gold Frame */
+/* Crisp boxy deepwoken.co/builder frame with subtle diamond corner ticks */
+.dw-box,
 .dw-panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(17, 26, 24, 0.94) 0%, rgba(13, 21, 19, 0.97) 100%);
-  border: 1px solid rgba(138, 113, 65, 0.55);
-  box-shadow:
-    inset 0 0 0 1px rgba(10, 16, 15, 0.9),
-    inset 0 0 0 2px rgba(200, 171, 110, 0.16),
-    0 12px 32px rgba(0, 0, 0, 0.45);
+  background-color: #1b211e;
+  border: 1px solid #48524b;
+  border-radius: 2px;
 }
 
+.dw-box::before,
+.dw-box::after,
 .dw-panel::before,
 .dw-panel::after {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 5px;
+  height: 5px;
+  background-color: #9e9376;
+  transform: rotate(45deg);
   pointer-events: none;
-  border-color: #c8ab6e;
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
+.dw-box::before,
 .dw-panel::before {
-  top: 3px;
-  left: 3px;
-  border-top: 1.5px solid #c8ab6e;
-  border-left: 1.5px solid #c8ab6e;
+  top: -3px;
+  left: -3px;
 }
 
+.dw-box::after,
 .dw-panel::after {
-  bottom: 3px;
-  right: 3px;
-  border-bottom: 1.5px solid #c8ab6e;
-  border-right: 1.5px solid #c8ab6e;
+  bottom: -3px;
+  right: -3px;
 }
 
 .dw-subpanel {
-  background: rgba(23, 35, 32, 0.72);
-  border: 1px solid rgba(138, 113, 65, 0.34);
-  box-shadow: inset 0 1px 0 rgba(200, 171, 110, 0.08);
+  background-color: #212824;
+  border: 1px solid #3c453f;
+  border-radius: 1px;
 }
 
 .dw-divider {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(138, 113, 65, 0.55) 20%,
-    rgba(200, 171, 110, 0.7) 50%,
-    rgba(138, 113, 65, 0.55) 80%,
-    transparent 100%
-  );
+  background-color: #3a433d;
 }
 
 .dw-btn-primary {
-  background: linear-gradient(180deg, #b89858 0%, #8a7141 100%);
-  color: #0a100f;
-  border: 1px solid #d9bf86;
-  font-family: var(--font-cinzel), Georgia, serif;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  transition: filter 140ms ease, transform 120ms ease, box-shadow 140ms ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 220, 0.35);
+  background-color: #3a3425;
+  color: #e8e1cf;
+  border: 1px solid #9e9376;
+  border-radius: 2px;
+  font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .dw-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 4px 16px rgba(200, 171, 110, 0.22);
-}
-
-.dw-btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  background-color: #4a422f;
+  border-color: #c4b282;
+  color: #f6f0df;
 }
 
 .dw-btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .dw-btn-secondary {
-  background: rgba(23, 35, 32, 0.9);
-  color: #e6dec8;
-  border: 1px solid rgba(138, 113, 65, 0.6);
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  background-color: #212824;
+  color: #e8e1cf;
+  border: 1px solid #48524b;
+  border-radius: 2px;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .dw-btn-secondary:hover:not(:disabled) {
-  border-color: #c8ab6e;
-  background: rgba(31, 47, 43, 0.95);
-  color: #f3ecda;
+  border-color: #9e9376;
+  background-color: #27302b;
+}
+
+.dw-btn-teal {
+  background-color: #1a2d2b;
+  color: #b7e4de;
+  border: 1px solid #5a9e96;
+  border-radius: 2px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.dw-btn-teal:hover:not(:disabled) {
+  background-color: #213a37;
 }
 
 .dw-input {
-  background: rgba(10, 16, 15, 0.88);
-  color: #e6dec8;
-  border: 1px solid rgba(138, 113, 65, 0.48);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  background-color: #131816;
+  color: #e8e1cf;
+  border: 1px solid #48524b;
+  border-radius: 1px;
 }
 
 .dw-input:focus {
   outline: none;
-  border-color: #c8ab6e;
-  box-shadow: 0 0 0 1px rgba(200, 171, 110, 0.35);
+  border-color: #9e9376;
 }
 
 .dw-select {
-  background-color: rgba(10, 16, 15, 0.92);
-  color: #e6dec8;
-  border: 1px solid rgba(138, 113, 65, 0.52);
+  background-color: #131816;
+  color: #e8e1cf;
+  border: 1px solid #48524b;
+  border-radius: 1px;
 }
 
 .dw-select:focus {
   outline: none;
-  border-color: #c8ab6e;
+  border-color: #9e9376;
 }
 
-/* Custom thin scrollbars */
+/* Remove default number spinner arrows for crisp inline - [num] + controls */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a100f;
+  background: #111513;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(138, 113, 65, 0.45);
-  border-radius: 3px;
+  background: #48524b;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 171, 110, 0.7);
+  background: #9e9376;
 }

@@ -63,7 +63,16 @@ export function getGameDb(): GameDatabase {
   if (dbCache) return dbCache;
   if (fs.existsSync(GAME_DB_FILE)) {
     try {
-      dbCache = JSON.parse(fs.readFileSync(GAME_DB_FILE, "utf8")) as GameDatabase;
+      const loaded = JSON.parse(fs.readFileSync(GAME_DB_FILE, "utf8")) as GameDatabase;
+      // Backfill any newly added seed collections/items without overwriting patched stats
+      if (!loaded.outfits?.length) loaded.outfits = deepClone(SEED_GAME_DB.outfits);
+      if (!loaded.boons?.length) loaded.boons = deepClone(SEED_GAME_DB.boons);
+      if (!loaded.flaws?.length) loaded.flaws = deepClone(SEED_GAME_DB.flaws);
+      const existingMantraIds = new Set(loaded.mantras.map((m) => m.id));
+      for (const m of SEED_GAME_DB.mantras) {
+        if (!existingMantraIds.has(m.id)) loaded.mantras.push(deepClone(m));
+      }
+      dbCache = loaded;
       return dbCache;
     } catch {
       // Fallback to seed on corrupted runtime file

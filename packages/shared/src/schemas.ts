@@ -81,6 +81,13 @@ export const filterConstraintsSchema = z.object({
   customDontRules: z.array(z.string()).default([]),
 });
 
+export const traitsSchema = z.object({
+  vitality: z.number().int().min(0).max(6),
+  erudition: z.number().int().min(0).max(6),
+  proficiency: z.number().int().min(0).max(6),
+  songchant: z.number().int().min(0).max(6),
+});
+
 export const buildInputSchema = z.object({
   title: z.string().default("Untitled Deepwoken Build"),
   focus: z.enum(["PvP", "PvE", "Hybrid"]).default("PvP"),
@@ -93,6 +100,10 @@ export const buildInputSchema = z.object({
   murmurId: z.string().min(1),
   bellId: z.string().min(1),
   enchantId: z.string().min(1),
+  outfitId: z.string().optional(),
+  boonIds: z.array(z.string()).max(2).optional(),
+  flawIds: z.array(z.string()).max(2).optional(),
+  traits: traitsSchema.optional(),
   useShrineOfOrder: z.boolean(),
   preShrineInvested: partialStatMapSchema,
   postShrineInvested: partialStatMapSchema,
@@ -101,3 +112,25 @@ export const buildInputSchema = z.object({
   postShrineTalentIds: z.array(z.string()),
   mantraIds: z.array(z.string()),
 });
+
+export const ingestBuildItemSchema = z.object({
+  buildId: z.string().min(3),
+  source: z.enum(["youtube", "discord_feed", "discord_inbox", "reddit", "community_paste"]),
+  creatorOrServer: z.string().min(1),
+  sourceUrl: z.string().optional(),
+  publishedAt: z.string().optional(),
+  trustWeight: z.number().min(0.1).max(5).optional(),
+  category: z.enum(["PvP", "PvE", "Hybrid"]).optional(),
+  tags: z.array(z.string()).optional(),
+  notes: z.string().optional(),
+  // Optional pre-normalized BuildInput (if already fetched/validated by bot or seed)
+  buildInput: buildInputSchema.optional(),
+});
+
+export const ingestBuildsPayloadSchema = z.object({
+  submittedBy: z.string().min(1),
+  source: z.enum(["youtube", "discord_feed", "discord_inbox", "reddit", "community_paste"]),
+  items: z.array(ingestBuildItemSchema).min(1),
+});
+
+export type IngestBuildsPayload = z.infer<typeof ingestBuildsPayloadSchema>;
