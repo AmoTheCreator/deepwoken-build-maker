@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+:root {
+  --font-cinzel: "Cinzel", Georgia, serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --dw-bg: #0a100f;
+  --dw-surface: #111a18;
+  --dw-surface-elevated: #172320;
+  --dw-text: #e6dec8;
+  --dw-text-muted: #9ea89e;
+  --dw-gold: #c8ab6e;
+  --dw-bronze: #8a7141;
+  --dw-teal: #46b3a8;
+  --dw-crimson: #b84a4a;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--dw-bg);
+    color: var(--dw-text);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse at top, rgba(23, 35, 32, 0.72) 0%, rgba(10, 16, 15, 0.96) 68%),
+      radial-gradient(circle at 85% 15%, rgba(70, 179, 168, 0.06) 0%, transparent 45%),
+      radial-gradient(circle at 12% 88%, rgba(200, 171, 110, 0.06) 0%, transparent 40%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif-dw {
+    font-family: var(--font-cinzel), Georgia, serif;
+    letter-spacing: 0.04em;
+  }
+
+  .font-mono-dw {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Authentic Deepwoken Double-Line Tarnished Gold Frame */
+.dw-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(17, 26, 24, 0.94) 0%, rgba(13, 21, 19, 0.97) 100%);
+  border: 1px solid rgba(138, 113, 65, 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 16, 15, 0.9),
+    inset 0 0 0 2px rgba(200, 171, 110, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.dw-panel::before,
+.dw-panel::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  border-color: #c8ab6e;
+  opacity: 0.72;
+}
+
+.dw-panel::before {
+  top: 3px;
+  left: 3px;
+  border-top: 1.5px solid #c8ab6e;
+  border-left: 1.5px solid #c8ab6e;
+}
+
+.dw-panel::after {
+  bottom: 3px;
+  right: 3px;
+  border-bottom: 1.5px solid #c8ab6e;
+  border-right: 1.5px solid #c8ab6e;
+}
+
+.dw-subpanel {
+  background: rgba(23, 35, 32, 0.72);
+  border: 1px solid rgba(138, 113, 65, 0.34);
+  box-shadow: inset 0 1px 0 rgba(200, 171, 110, 0.08);
+}
+
+.dw-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(138, 113, 65, 0.55) 20%,
+    rgba(200, 171, 110, 0.7) 50%,
+    rgba(138, 113, 65, 0.55) 80%,
+    transparent 100%
+  );
+}
+
+.dw-btn-primary {
+  background: linear-gradient(180deg, #b89858 0%, #8a7141 100%);
+  color: #0a100f;
+  border: 1px solid #d9bf86;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: filter 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 220, 0.35);
+}
+
+.dw-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(200, 171, 110, 0.22);
+}
+
+.dw-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.dw-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dw-btn-secondary {
+  background: rgba(23, 35, 32, 0.9);
+  color: #e6dec8;
+  border: 1px solid rgba(138, 113, 65, 0.6);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.dw-btn-secondary:hover:not(:disabled) {
+  border-color: #c8ab6e;
+  background: rgba(31, 47, 43, 0.95);
+  color: #f3ecda;
+}
+
+.dw-input {
+  background: rgba(10, 16, 15, 0.88);
+  color: #e6dec8;
+  border: 1px solid rgba(138, 113, 65, 0.48);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.dw-input:focus {
+  outline: none;
+  border-color: #c8ab6e;
+  box-shadow: 0 0 0 1px rgba(200, 171, 110, 0.35);
+}
+
+.dw-select {
+  background-color: rgba(10, 16, 15, 0.92);
+  color: #e6dec8;
+  border: 1px solid rgba(138, 113, 65, 0.52);
+}
+
+.dw-select:focus {
+  outline: none;
+  border-color: #c8ab6e;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0a100f;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 113, 65, 0.45);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 171, 110, 0.7);
+}

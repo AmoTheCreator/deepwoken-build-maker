@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@deepwoken/shared": ["../packages/shared/dist/index.d.ts"],
+      "@deepwoken/shared/hmac": ["../packages/shared/dist/hmac.d.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

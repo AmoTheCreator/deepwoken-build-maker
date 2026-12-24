@@ -1,0 +1,18 @@
+[Unit]
+Description=Deepwoken Forge Weekly Patch-Note & Meta-Updater Discord Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deepwoken
+WorkingDirectory=/opt/deepwoken-build-maker
+EnvironmentFile=/opt/deepwoken-build-maker/.env
+ExecStart=/usr/bin/npm run bot:start
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

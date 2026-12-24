@@ -1,0 +1,30 @@
+{
+  "name": "deepwoken-build-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Deepwoken AI & Custom Build Maker with deterministic Shrine of Order solver, Wiki RAG, and weekly Discord Patch-Note Bot",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "bot"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/web && npm run build --workspace=bot",
+    "start": "npm run start --workspace=apps/web",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "test:watch": "vitest --config tests/vitest.config.ts",
+    "bot:dev": "npm run dev --workspace=bot",
+    "bot:start": "npm run start --workspace=bot",
+    "bot:simulate-patch": "tsx bot/src/simulatePatch.ts",
+    "sync:data": "tsx scripts/sync-deepwoken-data.ts",
+    "sync:wiki": "tsx scripts/index-wiki.ts",
+    "sync:wiki-patches": "tsx scripts/sync-wiki-patches.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
