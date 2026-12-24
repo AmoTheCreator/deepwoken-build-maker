@@ -3,6 +3,11 @@ import path from "node:path";
 import { SEED_WIKI_CHUNKS, WikiChunk, WikiCitation } from "@deepwoken/shared";
 
 function resolveWikiIndexPath(): string {
+  if (process.env.K_SERVICE) {
+    const tmpDir = "/tmp/deepwoken-data";
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return path.join(tmpDir, "runtime-wiki-index.json");
+  }
   const candidates = [
     path.resolve(process.cwd(), "src/data"),
     path.resolve(process.cwd(), "apps/web/src/data"),

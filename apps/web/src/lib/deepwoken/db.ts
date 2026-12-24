@@ -17,6 +17,11 @@ import {
 } from "@deepwoken/shared";
 
 function resolveDataDir(): string {
+  if (process.env.K_SERVICE) {
+    const tmpDir = "/tmp/deepwoken-data";
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return tmpDir;
+  }
   // Support running from monorepo root (vitest/tsx) or apps/web (Next.js)
   const candidates = [
     path.resolve(process.cwd(), "src/data"),

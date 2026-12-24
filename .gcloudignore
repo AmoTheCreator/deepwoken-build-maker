@@ -1,0 +1,21 @@
+# Cloud Run --no-build packaging ignore list (keeps node_modules, apps/web/.next, packages/shared/dist)
+.git/
+.gitignore
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.pyc
+apps/web/.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+bot/
+scripts/
+tests/
+README.md
